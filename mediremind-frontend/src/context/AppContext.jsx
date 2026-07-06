@@ -10,15 +10,22 @@ export function AppProvider({ children }) {
   const [streak, setStreak] = useState(7); 
   const [sosTriggered, setSosTriggered] = useState(false);
   const [progress, setProgress] = useState({ taken: 2, total: 5 });
+  
+  // Custom Native Toast State
+  const [toast, setToast] = useState(null);
 
-  // Dynamically calculate progress when doses change
+  // Custom Native Toast Function
+  const showToast = (message, type = 'success') => {
+    setToast({ message, type });
+    setTimeout(() => setToast(null), 3000); // Auto-hide after 3 seconds
+  };
+
   useEffect(() => {
     const totalToday = doses.length;
     const takenToday = doses.filter(d => d.status === "Taken").length;
     setProgress({ taken: takenToday, total: totalToday });
   }, [doses]);
 
-  // Action: Cycle status state (Upcoming -> Taken -> Missed -> Upcoming)
   const toggleDose = (doseId) => {
     setDoses(prevDoses => prevDoses.map(dose => {
       if (dose.id === doseId) {
@@ -26,9 +33,9 @@ export function AppProvider({ children }) {
         if (dose.status === "Upcoming") nextStatus = "Taken";
         else if (dose.status === "Taken") nextStatus = "Missed";
         
-        // Adjust streak based on action
         if (nextStatus === "Taken" && dose.status !== "Taken") {
           setStreak(s => s + 1);
+          showToast(`💊 ${dose.name} logged!`);
         } else if (nextStatus === "Missed" && dose.status === "Taken") {
           setStreak(s => Math.max(0, s - 1));
         }
@@ -39,31 +46,31 @@ export function AppProvider({ children }) {
     }));
   };
 
-  // Action: Trigger Emergency SOS
   const triggerSOS = () => {
     setSosTriggered(true);
-    setTimeout(() => setSosTriggered(false), 5000); 
+    showToast('🚨 Emergency SOS Activated!', 'error');
+    setTimeout(() => {
+      setSosTriggered(false);
+      showToast('Emergency alert resolved.', 'success');
+    }, 5000); 
   };
 
-  // Action: Refill pill count stock
   const refillMedicine = (medId) => {
     setMedicines(prevMeds => prevMeds.map(med => {
       if (med.id === medId) {
+        showToast(`📦 ${med.name} refill ordered!`);
         return { ...med, stock: med.totalCapacity };
       }
       return med;
     }));
   };
 
-  // Action: Add a new medicine record and generate timeline doses
   const addMedicine = (newMed) => {
     const medId = `med-${Date.now()}`;
     const configuredMed = { ...newMed, id: medId, stock: newMed.totalCapacity };
     
-    // Add to inventory
     setMedicines(prev => [...prev, configuredMed]);
 
-    // Generate upcoming calendar timeline slots for today
     const generatedDoses = newMed.times.map((time, idx) => ({
       id: `dose-${medId}-${idx}`,
       medId: medId,
@@ -72,22 +79,14 @@ export function AppProvider({ children }) {
       status: "Upcoming"
     }));
     
-    // Add to timeline
     setDoses(prev => [...prev, ...generatedDoses]);
+    showToast('✅ New medication added successfully!');
   };
 
   return (
     <AppContext.Provider value={{
-      profile,
-      medicines,
-      doses,
-      streak,
-      progress,
-      sosTriggered,
-      toggleDose,
-      triggerSOS,
-      refillMedicine, 
-      addMedicine     
+      profile, medicines, doses, streak, progress, sosTriggered, toast,
+      toggleDose, triggerSOS, refillMedicine, addMedicine     
     }}>
       {children}
     </AppContext.Provider>
