@@ -39,9 +39,41 @@ export function AppProvider({ children }) {
     }));
   };
 
+  // Action: Trigger Emergency SOS
   const triggerSOS = () => {
     setSosTriggered(true);
     setTimeout(() => setSosTriggered(false), 5000); 
+  };
+
+  // Action: Refill pill count stock
+  const refillMedicine = (medId) => {
+    setMedicines(prevMeds => prevMeds.map(med => {
+      if (med.id === medId) {
+        return { ...med, stock: med.totalCapacity };
+      }
+      return med;
+    }));
+  };
+
+  // Action: Add a new medicine record and generate timeline doses
+  const addMedicine = (newMed) => {
+    const medId = `med-${Date.now()}`;
+    const configuredMed = { ...newMed, id: medId, stock: newMed.totalCapacity };
+    
+    // Add to inventory
+    setMedicines(prev => [...prev, configuredMed]);
+
+    // Generate upcoming calendar timeline slots for today
+    const generatedDoses = newMed.times.map((time, idx) => ({
+      id: `dose-${medId}-${idx}`,
+      medId: medId,
+      name: newMed.name,
+      time: time,
+      status: "Upcoming"
+    }));
+    
+    // Add to timeline
+    setDoses(prev => [...prev, ...generatedDoses]);
   };
 
   return (
@@ -53,7 +85,9 @@ export function AppProvider({ children }) {
       progress,
       sosTriggered,
       toggleDose,
-      triggerSOS
+      triggerSOS,
+      refillMedicine, 
+      addMedicine     
     }}>
       {children}
     </AppContext.Provider>

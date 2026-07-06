@@ -1,9 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { Plus, Package, Clock } from 'lucide-react';
+import AddMedicineModal from '../components/ui/AddMedicineModal';
 
 export default function Medications() {
   const { medicines } = useApp();
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   return (
     <div className="max-w-3xl mx-auto pb-6">
@@ -12,7 +14,10 @@ export default function Medications() {
           <h1 className="text-2xl font-bold text-slate-900">My Medications</h1>
           <p className="text-sm text-slate-500 mt-1">Manage your prescriptions & inventory</p>
         </div>
-        <button className="flex items-center gap-2 bg-medical-500 text-white px-4 py-2.5 rounded-xl font-semibold shadow-sm hover:bg-medical-600 active:scale-95 transition-all">
+        <button 
+          onClick={() => setIsModalOpen(true)}
+          className="flex items-center gap-2 bg-medical-500 text-white px-4 py-2.5 rounded-xl font-semibold shadow-sm hover:bg-medical-600 active:scale-95 transition-all"
+        >
           <Plus className="h-5 w-5" />
           <span className="hidden sm:inline">Add Med</span>
         </button>
@@ -54,6 +59,9 @@ export default function Medications() {
           </div>
         ))}
       </div>
+
+      {/* Mount the Modal */}
+      <AddMedicineModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
     </div>
   );
 }
