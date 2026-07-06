@@ -1,15 +1,17 @@
 import React from 'react';
 import Navbar from './Navbar';
+import BottomNav from './BottomNav';
 
-export default function AppShell({ children }) {
+export default function AppShell({ children, activeTab, setActiveTab }) {
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
+    <div className="min-h-screen bg-slate-50 flex flex-col pb-20">
       <Navbar />
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="animate-fade-in">
           {children}
         </div>
       </main>
+      <BottomNav activeTab={activeTab} setActiveTab={setActiveTab} />
     </div>
   );
 }
