@@ -2,12 +2,13 @@ import React from 'react';
 import ProgressCard from '../components/dashboard/ProgressCard';
 import EmergencySOS from '../components/dashboard/EmergencySOS';
 import QuickActions from '../components/dashboard/QuickActions';
+import DueTodayList from '../components/dashboard/DueTodayList';
+import RefillAlerts from '../components/dashboard/RefillAlerts';
 import { useApp } from '../context/AppContext';
 
 export default function Dashboard() {
   const { profile } = useApp();
   
-  // Format current date cleanly
   const today = new Date().toLocaleDateString('en-US', { 
     weekday: 'long', 
     day: 'numeric', 
@@ -29,11 +30,10 @@ export default function Dashboard() {
       <EmergencySOS />
       <QuickActions />
       
-      {/* Chapter 4 Placeholder */}
-      <div className="mt-12 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center">
-        <h2 className="text-sm font-semibold text-slate-500">Timeline & Alerts Module</h2>
-        <p className="mt-1 text-xs text-slate-400">Reserved for Chapter 4</p>
-      </div>
+      {/* Timeline & Alerts */}
+      <DueTodayList />
+      <RefillAlerts />
+      
     </div>
   );
 }
