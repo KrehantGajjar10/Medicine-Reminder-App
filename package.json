@@ -1,8 +1,0 @@
-{
-  "devDependencies": {
-    "vite-plugin-pwa": "^1.3.0"
-  },
-  "dependencies": {
-    "sonner": "^2.0.7"
-  }
-}
